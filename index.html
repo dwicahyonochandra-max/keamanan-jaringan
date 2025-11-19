@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeritaKeamanan – Portal Keamanan Jaringan</title>
+  <style>
+    /* ====== RESET & DASAR ====== */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:"Segoe UI", Arial, sans-serif;
+      line-height:1.6;
+      color:#222;
+      overflow-x:hidden;
+      /* Pola garis diagonal lembut */
+      background-color:#f8f9fc;
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(0,0,0,0.02) 0,
+        rgba(0,0,0,0.02) 2px,
+        transparent 2px,
+        transparent 20px
+      );
+    }
+
+    /* ====== TOP BAR ====== */
+    .top-bar {
+      background:linear-gradient(90deg,#00224d,#004b9a);
+      color:white;
+      padding:5px 20px;
+      display:flex;
+      justify-content:space-between;
+      font-size:0.9em;
+    }
+    .breaking { font-weight:bold; animation:blink 2s infinite; }
+    @keyframes blink { 50% {opacity:0.5;} }
+
+    /* ====== HEADER ====== */
+    header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:15px 20px;
+      background:white;
+      border-bottom:3px solid #e0e0e0;
+      position:sticky; top:0; z-index:1000;
+      box-shadow:0 3px 8px rgba(0,0,0,0.08);
+    }
+    .logo { font-size:1.8em; font-weight:bold; color:#003366; letter-spacing:1px; }
+    .main-nav ul { list-style:none; display:flex; gap:20px; }
+    .main-nav a {
+      text-decoration:none; color:#003366; font-weight:bold; position:relative;
+    }
+    .main-nav a::after {
+      content:''; position:absolute; left:0; bottom:-4px; width:0; height:2px;
+      background:#0077cc; transition:width 0.3s ease;
+    }
+    .main-nav a:hover::after { width:100%; }
+
+    /* ====== HERO ====== */
+    .headline {
+      background:white;
+      margin:20px auto;
+      max-width:1000px;
+      padding:0 20px;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 3px 8px rgba(0,0,0,0.08);
+    }
+    .headline article { display:flex; flex-direction:column; animation:fadeIn 1s ease forwards; }
+    .headline img {
+      width:100%; border-radius:12px; margin-bottom:15px;
+      filter:brightness(85%); transition:filter 0.3s;
+      cursor:pointer;
+    }
+    .headline img:hover { filter:brightness(100%); }
+    .headline h1 {
+      font-size:2.2em; color:#003366; margin-bottom:10px;
+      border-left:5px solid #0077cc; padding-left:10px;
+    }
+    .headline p { font-size:1.1em; color:#555; }
+
+    /* ====== BAGIAN UTAMA ====== */
+    main { max-width:1000px; margin:0 auto; padding:0 20px; }
+    section {
+      background:white;
+      border-radius:12px;
+      padding:20px 25px;
+      margin-bottom:25px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+      display:flex;
+      align-items:center;
+      gap:20px;
+      transition:transform 0.3s ease, box-shadow 0.3s ease;
+      opacity:0;
+      transform:translateY(40px);
+    }
+    section.visible { opacity:1; transform:translateY(0); }
+    section:hover { transform:translateY(-5px); box-shadow:0 6px 15px rgba(0,0,0,0.15); }
+    .text { flex:2; }
+    .img-container { flex:1; }
+    section img {
+      width:100%; border-radius:10px; object-fit:cover; height:180px;
+      transition:transform 0.3s ease;
+      cursor:pointer;
+    }
+    section img:hover { transform:scale(1.05); }
+    section h2 {
+      color:#003366; margin-bottom:15px;
+      border-left:5px solid #0077cc; padding-left:10px;
+    }
+    section p, section li { margin-bottom:10px; color:#333; }
+    section ul { padding-left:25px; }
+    section li { margin-bottom:8px; }
+
+    /* ====== FOOTER ====== */
+    footer {
+      background:linear-gradient(90deg,#00224d,#004b9a);
+      color:white;
+      text-align:center;
+      padding:25px;
+      box-shadow:0 -4px 8px rgba(0,0,0,0.1);
+    }
+    .footer-nav a { color:#a9d1ff; text-decoration:none; margin:0 10px; }
+    .footer-nav a:hover { color:white; }
+    #backToTop {
+      margin-top:15px;
+      padding:10px 18px;
+      border:none;
+      background:#0055aa;
+      color:white;
+      border-radius:30px;
+      cursor:pointer;
+      font-weight:bold;
+      transition:background 0.3s;
+    }
+    #backToTop:hover { background:#0077cc; }
+    .credits { margin-top:18px; font-size:0.9em; color:#a9d1ff; }
+
+    /* ====== POPUP GAMBAR (LIGHTBOX) ====== */
+    .lightbox {
+      position:fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.8);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:9999;
+    }
+    .lightbox img {
+      max-width:90%;
+      max-height:80%;
+      border-radius:10px;
+      box-shadow:0 0 15px rgba(255,255,255,0.3);
+    }
+    .lightbox:target { display:flex; }
+
+    /* ====== RESPONSIVE ====== */
+    @media(max-width:768px){
+      .main-nav ul { flex-direction:column; gap:10px; }
+      .headline h1 { font-size:1.6em; }
+      section { flex-direction:column; }
+      section img { height:auto; }
+    }
+
+    /* ====== ANIMASI ====== */
+    @keyframes fadeIn {
+      from { opacity:0; transform:translateY(30px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <span class="date">Selasa, 11 November 2025</span>
+    <span class="breaking">MATERI: Keamanan Jaringan</span>
+  </div>
+
+  <header>
+    <div class="logo">Keamanan Jaringan</div>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="#pengertian">Keamanan Jaringan</a></li>
+        <li><a href="#jaringan">Jaringan Komputer</a></li>
+        <li><a href="#cloud">Komputasi Cloud</a></li>
+        <li><a href="#cara-kerja">Cara Kerja</a></li>
+        <li><a href="#solusi">Solusi</a></li>
+        <li><a href="#teknologi">Teknologi</a></li>
+        <li><a href="#manfaat">Manfaat</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="headline">
+  <article>
+    <img src="https://images.unsplash.com/photo-1603791440384-56cd371ee9a7" alt="Headline Keamanan Jaringan" class="zoomable">
+    <h1>Pelajari Keamanan Jaringan: Strategi Perlindungan di Era Digital</h1>
+    <p>
+      Keamanan jaringan adalah aspek penting dalam dunia digital saat ini. Dengan meningkatnya serangan siber dan pencurian data, memahami cara melindungi informasi menjadi krusial bagi individu maupun organisasi. 
+      Dalam era transformasi digital, hampir semua aktivitas bisnis dan pemerintahan bergantung pada jaringan komputer yang saling terhubung, sehingga potensi ancaman pun semakin luas dan kompleks.
+    </p>
+    <p>
+      Setiap hari, jutaan data dikirim dan diterima melalui jaringan global yang kita kenal sebagai internet. Data tersebut bisa berupa informasi pribadi, transaksi keuangan, hingga dokumen rahasia milik perusahaan besar. 
+      Jika jaringan tidak dilindungi dengan baik, pelaku kejahatan siber dapat dengan mudah menyusup dan mencuri data tersebut untuk tujuan yang merugikan, seperti penyalahgunaan identitas, pemerasan digital, atau sabotase sistem.
+    </p>
+    <p>
+      Keamanan jaringan tidak hanya bergantung pada perangkat keras seperti firewall dan router, tetapi juga melibatkan strategi menyeluruh yang mencakup kebijakan keamanan, pelatihan pengguna, serta penggunaan teknologi canggih seperti enkripsi dan autentikasi berlapis. 
+      Organisasi yang peduli terhadap keamanan jaringan biasanya memiliki sistem pemantauan real-time untuk mendeteksi anomali, dan menerapkan prinsip <em>Zero Trust Security</em> untuk memastikan setiap akses yang masuk benar-benar aman.
+    </p>
+    <p>
+      Selain itu, perkembangan teknologi seperti <strong>Artificial Intelligence (AI)</strong> dan <strong>Machine Learning</strong> kini turut membantu mendeteksi ancaman siber secara otomatis. 
+      Sistem cerdas dapat mempelajari pola serangan baru dan mengambil langkah pencegahan sebelum kerusakan terjadi. 
+      Namun, meskipun teknologi terus berkembang, kesadaran pengguna tetap menjadi faktor utama — karena kelalaian manusia, seperti menggunakan kata sandi lemah atau mengklik tautan berbahaya, masih menjadi pintu masuk favorit bagi para peretas.
+    </p>
+    <p>
+      Dengan memahami prinsip-prinsip dasar keamanan jaringan dan menerapkannya dalam kehidupan sehari-hari, baik individu maupun organisasi dapat mengurangi risiko serangan dan menjaga keberlangsungan sistem digital yang mereka andalkan. 
+      Artikel ini akan membahas secara mendalam berbagai konsep, teknologi, dan solusi yang dapat membantu membangun pertahanan siber yang kuat untuk menghadapi tantangan masa kini dan masa depan.
+    </p>
+  </article>
+</section>
+
+
+  <main>
+    <section id="pengertian">
+      <div class="text">
+        <h2>Apa itu Keamanan Jaringan?</h2>
+        <p>Keamanan jaringan melindungi jaringan komputer dari ancaman atau akses tidak sah. Tujuannya menjaga <strong>kerahasiaan, integritas, dan ketersediaan data</strong>.</p>
+        <p>Ancaman dapat berupa malware, ransomware, phishing, dan pencurian data. Solusinya meliputi firewall, IDS/IPS, antivirus, dan kebijakan pengguna.</p>
+      </div>
+      <div class="img-container">
+        <img src="keamanan jaringan.jpg" class="zoomable" alt="Keamanan Jaringan">
+      </div>
+    </section>
+
+    <section id="jaringan">
+      <div class="text">
+        <h2>Apa itu Jaringan Komputer?</h2>
+        <p>Jaringan komputer menghubungkan perangkat untuk berbagi data dan sumber daya. Jenisnya meliputi <strong>LAN</strong>, <strong>WAN</strong>, dan <strong>Internet</strong>.</p>
+        <p>Manfaatnya: komunikasi cepat, kolaborasi efisien, dan akses data mudah.</p>
+      </div>
+      <div class="img-container">
+        <img src="jaringan komputer.jpeg" class="zoomable" alt="Jaringan Komputer">
+      </div>
+    </section>
+
+    <section id="cloud">
+      <div class="text">
+        <h2>Apa itu Komputasi Cloud?</h2>
+        <p>Komputasi cloud memungkinkan akses aplikasi dan data dari internet tanpa server lokal. Dapat berbentuk publik, privat, atau hybrid.</p>
+        <p>Keamanannya menggunakan enkripsi, autentikasi ganda, dan kontrol akses.</p>
+      </div>
+      <div class="img-container">
+        <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d" class="zoomable" alt="Komputasi Cloud">
+      </div>
+    </section>
+
+    <section id="cara-kerja">
+      <div class="text">
+        <h2>Bagaimana Cara Kerja Keamanan Jaringan?</h2>
+        <ul>
+          <li><strong>Firewall:</strong> Menyaring lalu lintas berdasarkan aturan.</li>
+          <li><strong>Antivirus:</strong> Mencegah dan menghapus malware.</li>
+          <li><strong>IDS/IPS:</strong> Deteksi dan pencegahan intrusi real-time.</li>
+          <li><strong>VPN:</strong> Menyediakan jalur koneksi aman.</li>
+          <li><strong>Enkripsi:</strong> Melindungi data dari penyusupan.</li>
+        </ul>
+      </div>
+      <div class="img-container">
+        <img src="cara kerja.jpg" class="zoomable" alt="Cara Kerja Keamanan">
+      </div>
+    </section>
+
+    <section id="solusi">
+      <div class="text">
+        <h2>Jenis Solusi Keamanan Jaringan</h2>
+        <ul>
+          <li>Firewall</li>
+          <li>Antivirus & Anti-malware</li>
+          <li>VPN</li>
+          <li>IDS/IPS</li>
+          <li>Enkripsi</li>
+          <li>Manajemen Hak Akses</li>
+        </ul>
+      </div>
+      <div class="img-container">
+        <img src="https://images.unsplash.com/photo-1591696205602-2f950c417cb9" class="zoomable" alt="Solusi Keamanan">
+      </div>
+    </section>
+
+    <section id="teknologi">
+      <div class="text">
+        <h2>Teknologi Keamanan Terkait</h2>
+        <ul>
+          <li>AI & Machine Learning</li>
+          <li>Blockchain</li>
+          <li>Zero Trust Security</li>
+          <li>Cloud Security</li>
+          <li>Autentikasi Multi-Faktor</li>
+        </ul>
+      </div>
+      <div class="img-container">
+        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c" class="zoomable" alt="Teknologi Keamanan">
+      </div>
+    </section>
+
+    <section id="manfaat">
+      <div class="text">
+        <h2>Manfaat Solusi Keamanan Jaringan</h2>
+        <ul>
+          <li>Melindungi data penting.</li>
+          <li>Meningkatkan kepercayaan pengguna.</li>
+          <li>Menjaga reputasi organisasi.</li>
+          <li>Mencegah kerugian finansial.</li>
+        </ul>
+      </div>
+      <div class="img-container">
+        <img src="https://images.unsplash.com/photo-1517433456452-f9633a875f6f" class="zoomable" alt="Manfaat Keamanan">
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-nav">
+      <a href="#">Kontak</a> | <a href="#">Kebijakan Privasi</a> | <a href="#">Tentang Kami</a>
+    </div>
+    <p>&copy; 2025 BeritaKeamanan. Semua hak dilindungi.</p>
+    <div class="credits">
+      Nama: <strong>Chandra Dwi Cahyono</strong>, <strong>Fhariz Tribagus A.S.</strong>, <strong>M. Naril Syayfullah</strong>, <strong>Akbar Wahid W.</strong>
+    </div>
+    <button id="backToTop">Kembali ke Atas</button>
+  </footer>
+
+  <!-- Lightbox Container -->
+  <div id="lightbox" class="lightbox">
+    <img src="" alt="Zoomed Image">
+  </div>
+
+  <script>
+    // Scroll smooth
+    document.querySelectorAll('.main-nav a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href');
+        const target = document.querySelector(targetId);
+        if (target) target.scrollIntoView({ behavior:'smooth' });
+      });
+    });
+
+    // Back to top
+    document.getElementById('backToTop').addEventListener('click', () => {
+      window.scrollTo({ top:0, behavior:'smooth' });
+    });
+
+    // Animasi muncul
+    const sections = document.querySelectorAll('section');
+    const reveal = () => {
+      const trigger = window.innerHeight * 0.85;
+      sections.forEach(sec => {
+        const top = sec.getBoundingClientRect().top;
+        if (top < trigger) sec.classList.add('visible');
+      });
+    };
+    window.addEventListener('scroll', reveal);
+    reveal();
+
+    // Lightbox (klik gambar jadi besar)
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = lightbox.querySelector('img');
+    const zoomables = document.querySelectorAll('.zoomable');
+
+    zoomables.forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.style.display = 'flex';
+      });
+    });
+
+    lightbox.addEventListener('click', () => {
+      lightbox.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
